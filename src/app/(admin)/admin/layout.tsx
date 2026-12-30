@@ -1,9 +1,18 @@
-import { AdminShell } from "@/features/dashboard/components/layout/admin-shell";
+import { getAdmin } from "@/lib/auth/get-admin";
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <AdminShell>{children}</AdminShell>;
+  const { profile } = await getAdmin();
+
+  return (
+    <>
+      {/* Keep your existing sidebar and header here */}
+      <div>
+        {children}
+      </div>
+    </>
+  );
 }
