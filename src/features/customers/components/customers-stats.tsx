@@ -1,48 +1,35 @@
 
 "use client";
 
-import {
-  Users,
-  UserCheck,
-  UserPlus,
-  Wallet,
-} from "lucide-react";
+import { Users, UserPlus } from "lucide-react";
 import type { CustomerStats } from "../types/customer.types";
 
 interface Props {
-  stats: CustomerStats;
+  stats?: CustomerStats;
+  isLoading?: boolean;
 }
 
-export function CustomersStats({ stats }: Props) {
+export function CustomersStats({
+  stats,
+  isLoading = false,
+}: Props) {
   const items = [
     {
       label: "Total Customers",
-      value: stats.totalCustomers.toLocaleString("en-IN"),
+      value: stats?.totalCustomers ?? 0,
       icon: Users,
       description: "Registered customers",
     },
     {
-      label: "Active Customers",
-      value: stats.activeCustomers.toLocaleString("en-IN"),
-      icon: UserCheck,
-      description: "Currently active",
-    },
-    {
       label: "New Customers",
-      value: stats.newCustomers.toLocaleString("en-IN"),
+      value: stats?.newCustomersThisMonth ?? 0,
       icon: UserPlus,
       description: "This month",
-    },
-    {
-      label: "Total Revenue",
-      value: `₹${stats.totalRevenue.toLocaleString("en-IN")}`,
-      icon: Wallet,
-      description: "Customer purchases",
     },
   ];
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2">
       {items.map((item) => {
         const Icon = item.icon;
 
@@ -55,11 +42,14 @@ export function CustomersStats({ stats }: Props) {
               <p className="text-sm text-muted-foreground">
                 {item.label}
               </p>
+
               <Icon className="h-4 w-4 text-muted-foreground" />
             </div>
 
             <p className="mt-3 text-2xl font-semibold">
-              {item.value}
+              {isLoading
+                ? "..."
+                : item.value.toLocaleString("en-IN")}
             </p>
 
             <p className="mt-1 text-xs text-muted-foreground">

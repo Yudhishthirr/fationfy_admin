@@ -1,15 +1,18 @@
 
-import { Search, SlidersHorizontal } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+"use client";
 
-export function CustomersFilters() {
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+
+interface Props {
+  search: string;
+  onSearchChange: (value: string) => void;
+}
+
+export function CustomersFilters({
+  search,
+  onSearchChange,
+}: Props) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="relative w-full sm:max-w-sm">
@@ -18,22 +21,10 @@ export function CustomersFilters() {
         <Input
           placeholder="Search customers..."
           className="pl-9"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
         />
       </div>
-
-      <Select defaultValue="all">
-        <SelectTrigger className="w-full sm:w-[180px]">
-          <SlidersHorizontal className="mr-2 h-4 w-4" />
-          <SelectValue placeholder="Filter status" />
-        </SelectTrigger>
-
-        <SelectContent>
-          <SelectItem value="all">All Customers</SelectItem>
-          <SelectItem value="active">Active</SelectItem>
-          <SelectItem value="inactive">Inactive</SelectItem>
-          <SelectItem value="blocked">Blocked</SelectItem>
-        </SelectContent>
-      </Select>
     </div>
   );
 }

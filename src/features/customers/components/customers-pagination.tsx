@@ -1,4 +1,6 @@
 
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -7,6 +9,7 @@ interface Props {
   totalPages: number;
   totalCustomers: number;
   pageSize: number;
+  onPageChange: (page: number) => void;
 }
 
 export function CustomersPagination({
@@ -14,10 +17,12 @@ export function CustomersPagination({
   totalPages,
   totalCustomers,
   pageSize,
+  onPageChange,
 }: Props) {
-  const start = totalCustomers === 0
-    ? 0
-    : (page - 1) * pageSize + 1;
+  const start =
+    totalCustomers === 0
+      ? 0
+      : (page - 1) * pageSize + 1;
 
   const end = Math.min(page * pageSize, totalCustomers);
 
@@ -28,7 +33,12 @@ export function CustomersPagination({
       </p>
 
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" disabled>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={page <= 1}
+          onClick={() => onPageChange(page - 1)}
+        >
           <ChevronLeft className="mr-1 h-4 w-4" />
           Previous
         </Button>
@@ -37,7 +47,12 @@ export function CustomersPagination({
           {page} / {totalPages}
         </span>
 
-        <Button variant="outline" size="sm" disabled>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={page >= totalPages}
+          onClick={() => onPageChange(page + 1)}
+        >
           Next
           <ChevronRight className="ml-1 h-4 w-4" />
         </Button>
