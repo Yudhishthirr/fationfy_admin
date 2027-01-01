@@ -8,12 +8,20 @@ import type {
   UpdateProductInput,
   ProductFilters,
   PaginatedProducts,
+  Category,
+  CreateCategoryInput,
 } from "../types/product.types";
 
 const PRODUCTS_TABLE = "products";
 
 
-
+function generateSlug(name: string) {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 
 export const productService = {
@@ -119,101 +127,134 @@ export const productService = {
   },
 
 
-async getCategories() {
-  const supabase = createClient();
+  async getCategories() {
+    const supabase = createClient();
 
-  const { data, error } = await supabase
-    .from("categories")
-    .select("id, name, slug, is_active")
-    // .eq("is_active", true)
-    .order("name");
+    const { data, error } = await supabase
+      .from("categories")
+      .select("id, name, slug, is_active")
+      // .eq("is_active", true)
+      .order("name");
 
-  if (error) {
-    console.error("Categories error:", error);
-    throw error;
+    if (error) {
+      console.error("Categories error:", error);
+      throw error;
+    }
+
+    return data ?? [];
+  },
+
+
+  async uploadProductImage(file: File): Promise<string> {
+    const supabase = createClient();
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      throw new Error("Only JPG, PNG and WEBP images are allowed.");
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Image size must be less than 5 MB.");
+    }
+
+    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+
+    const filePath = `products/${crypto.randomUUID()}.${extension}`;
+
+    const { error } = await supabase.storage
+      .from("nove_products")
+      .upload(filePath, file, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: file.type,
+      });
+
+    if (error) throw error;
+
+    const { data } = supabase.storage
+      .from("nove_products")
+      .getPublicUrl(filePath);
+
+    return data.publicUrl;
+  },
+
+  async getProductStats() {
+    const [totalResult, activeResult, inactiveResult, productsResult] =
+      await Promise.all([
+        supabase
+          .from(PRODUCTS_TABLE)
+          .select("id", { count: "exact", head: true }),
+
+        supabase
+          .from(PRODUCTS_TABLE)
+          .select("id", { count: "exact", head: true })
+          .eq("is_active", true),
+
+        supabase
+          .from(PRODUCTS_TABLE)
+          .select("id", { count: "exact", head: true })
+          .eq("is_active", false),
+
+        supabase
+          .from(PRODUCTS_TABLE)
+          .select("price, compare_at_price"),
+      ]);
+
+    if (totalResult.error) throw totalResult.error;
+    if (activeResult.error) throw activeResult.error;
+    if (inactiveResult.error) throw inactiveResult.error;
+    if (productsResult.error) throw productsResult.error;
+
+    const discounted = (productsResult.data ?? []).filter(
+      (product) =>
+        product.compare_at_price != null &&
+        product.compare_at_price > product.price
+    ).length;
+
+    return {
+      total: totalResult.count ?? 0,
+      active: activeResult.count ?? 0,
+      inactive: inactiveResult.count ?? 0,
+      discounted,
+    };
+  },
+
+
+  async createCategory(input: CreateCategoryInput) {
+
+    const name = input.name.trim();
+    const slug = generateSlug(name);
+
+    if (!name) {
+      throw new Error("Category name is required.");
+    }
+
+    if (!slug) {
+      throw new Error("Please enter a valid category name.");
+    }
+
+    const { data, error } = await supabase
+      .from("categories")
+      .insert({
+        name,
+        slug,
+        image_url: input.image_url?.trim() || null,
+        is_active: input.is_active,
+      })
+      .select("*")
+      .single();
+
+    if (error) throw error;
+
+    return data as Category;
+
   }
 
-  return data ?? [];
-},
 
-
-async uploadProductImage(file: File): Promise<string> {
-  const supabase = createClient();
-
-  const allowedTypes = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-  ];
-
-  if (!allowedTypes.includes(file.type)) {
-    throw new Error("Only JPG, PNG and WEBP images are allowed.");
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error("Image size must be less than 5 MB.");
-  }
-
-  const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
-
-  const filePath = `products/${crypto.randomUUID()}.${extension}`;
-
-  const { error } = await supabase.storage
-    .from("nove_products")
-    .upload(filePath, file, {
-      cacheControl: "3600",
-      upsert: false,
-      contentType: file.type,
-    });
-
-  if (error) throw error;
-
-  const { data } = supabase.storage
-    .from("nove_products")
-    .getPublicUrl(filePath);
-
-  return data.publicUrl;
-},
-
-async getProductStats() {
-  const [totalResult, activeResult, inactiveResult, productsResult] =
-    await Promise.all([
-      supabase
-        .from(PRODUCTS_TABLE)
-        .select("id", { count: "exact", head: true }),
-
-      supabase
-        .from(PRODUCTS_TABLE)
-        .select("id", { count: "exact", head: true })
-        .eq("is_active", true),
-
-      supabase
-        .from(PRODUCTS_TABLE)
-        .select("id", { count: "exact", head: true })
-        .eq("is_active", false),
-
-      supabase
-        .from(PRODUCTS_TABLE)
-        .select("price, compare_at_price"),
-    ]);
-
-  if (totalResult.error) throw totalResult.error;
-  if (activeResult.error) throw activeResult.error;
-  if (inactiveResult.error) throw inactiveResult.error;
-  if (productsResult.error) throw productsResult.error;
-
-  const discounted = (productsResult.data ?? []).filter(
-    (product) =>
-      product.compare_at_price != null &&
-      product.compare_at_price > product.price
-  ).length;
-
-  return {
-    total: totalResult.count ?? 0,
-    active: activeResult.count ?? 0,
-    inactive: inactiveResult.count ?? 0,
-    discounted,
-  };
-},
 
 };

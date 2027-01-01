@@ -22,15 +22,15 @@ const navigation = [
       { name: "Orders", href: "/admin/orders", icon: ShoppingBag, count: "24" },
       { name: "Products", href: "/admin/products", icon: Package },
       { name: "Customers", href: "/admin/customers", icon: Users },
-      { name: "Analytics", href: "/admin/analytics", icon: ChartNoAxesCombined },
+      // { name: "Analytics", href: "/admin/analytics", icon: ChartNoAxesCombined },
     ],
   },
   {
     label: "COMMERCE",
     items: [
       { name: "Discounts", href: "/admin/marketing/coupons", icon: Percent },
-      { name: "Content", href: "/admin/marketing/banners", icon: PanelsTopLeft },
-      { name: "Settings", href: "/admin/settings", icon: Settings },
+      // { name: "Content", href: "/admin/marketing/banners", icon: PanelsTopLeft },
+      // { name: "Settings", href: "/admin/settings", icon: Settings },
     ],
   },
 ];

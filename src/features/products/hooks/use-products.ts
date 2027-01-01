@@ -7,12 +7,13 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { productService } from "../services/product.service";
+import { productService, } from "../services/product.service";
 
 import type {
   ProductFilters,
   CreateProductInput,
   UpdateProductInput,
+  CreateCategoryInput,
 } from "../types/product.types";
 
 // Query Keys
@@ -106,6 +107,7 @@ export function useCategories() {
   });
 }
 
+
 // Delete product
 export function useDeleteProduct() {
   const queryClient = useQueryClient();
@@ -120,6 +122,24 @@ export function useDeleteProduct() {
       });
     },
   });
+}
 
-  
+export const categoryKeys = {
+  all: ["categories"] as const,
+  lists: () => [...categoryKeys.all, "list"] as const,
+};
+
+export function useCreateCategory() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: CreateCategoryInput) =>
+      productService.createCategory(input),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: categoryKeys.all,
+      });
+    },
+  });
 }

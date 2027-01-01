@@ -49,3 +49,20 @@ export interface PaginatedProducts {
   pageSize: number;
   totalPages: number;
 }
+
+
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  image_url: string | null;
+  is_active: boolean | null;
+  created_at: string | null;
+}
+
+export interface CreateCategoryInput {
+  name: string;
+  image_url?: string | null;
+  is_active: boolean;
+}
