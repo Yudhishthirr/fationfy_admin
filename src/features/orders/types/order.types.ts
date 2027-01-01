@@ -1,33 +1,84 @@
+// types/order.types.ts
 
 export type OrderStatus =
-  | "Pending"
-  | "Confirmed"
-  | "Processing"
-  | "Shipped"
-  | "Delivered"
-  | "Cancelled";
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
+
+export type PaymentMethod = "card" | "upi" | "cod";
 
 export type PaymentStatus =
-  | "Paid"
-  | "Pending"
-  | "Failed"
-  | "Refunded";
+  | "pending"
+  | "paid"
+  | "failed"
+  | "refunded";
+
+export interface OrderItem {
+  id: string;
+  orderId: string;
+  productId: string | null;
+  productName: string;
+  productImage: string | null;
+  price: number;
+  quantity: number;
+  size: string | null;
+}
 
 export interface Order {
   id: string;
-  customer: string;
-  email: string;
-  initials: string;
-  date: string;
-  items: number;
-  total: number;
-  paymentMethod: "UPI" | "Card" | "COD";
-  paymentStatus: PaymentStatus;
+  orderNumber: string;
+  userId: string;
+
   status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
+
+  subtotal: number;
+  shippingFee: number;
+  tax: number;
+  total: number;
+
+  deliveryName: string;
+  deliveryPhone: string;
+  deliveryAddress: string;
+  deliveryCity: string;
+  deliveryState: string;
+  deliveryPincode: string;
+
+  createdAt: string;
+  updatedAt: string;
+
+  items: OrderItem[];
 }
 
-export interface OrderStat {
-  title: string;
-  value: string;
-  subtitle: string;
+export interface OrderFilters {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  status?: OrderStatus | "all";
+  paymentStatus?: PaymentStatus | "all";
+}
+
+export interface PaginatedOrders {
+  orders: Order[];
+  total: number;
+  totalPages: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface UpdateOrderInput {
+  id: string;
+  status?: OrderStatus;
+  paymentStatus?: PaymentStatus;
+}
+
+export interface OrderStats {
+  totalOrders: number;
+  pendingOrders: number;
+  deliveredOrders: number;
+  cancelledOrders: number;
 }

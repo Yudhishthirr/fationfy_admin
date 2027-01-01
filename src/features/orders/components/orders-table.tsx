@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -10,88 +9,117 @@ import {
   ChevronRight,
   ArrowUpRight,
   ShoppingBag,
-  MoreHorizontal,
   X,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-import { orders } from "../data/orders.data";
 import { OrderStatusBadge } from "./order-status-badge";
-import type { OrderStatus } from "../types/order.types";
 
-const tabs = [
-  "All orders",
-  "Pending",
-  "Confirmed",
-  "Processing",
-  "Shipped",
-  "Delivered",
-  "Cancelled",
+import type {
+  Order,
+  OrderStatus,
+  PaymentStatus,
+} from "../types/order.types";
+
+interface OrdersTableProps {
+  orders: Order[];
+  total: number;
+  totalPages: number;
+  page: number;
+  pageSize: number;
+  search: string;
+  status: OrderStatus | "all";
+  paymentStatus: PaymentStatus | "all";
+  isLoading: boolean;
+  isError: boolean;
+
+  onSearchChange: (value: string) => void;
+  onStatusChange: (value: OrderStatus | "all") => void;
+  onPaymentStatusChange: (
+    value: PaymentStatus | "all"
+  ) => void;
+  onPageChange: (page: number) => void;
+  onReset: () => void;
+}
+
+const tabs: {
+  label: string;
+  value: OrderStatus | "all";
+}[] = [
+  { label: "All orders", value: "all" },
+  { label: "Pending", value: "pending" },
+  { label: "Confirmed", value: "confirmed" },
+  { label: "Processing", value: "processing" },
+  { label: "Shipped", value: "shipped" },
+  { label: "Delivered", value: "delivered" },
+  { label: "Cancelled", value: "cancelled" },
 ];
 
-export function OrdersTable() {
-  const [activeTab, setActiveTab] = useState("All orders");
-  const [search, setSearch] = useState("");
-  const [paymentFilter, setPaymentFilter] = useState("All payments");
-  const [dateFilter, setDateFilter] = useState("All dates");
-  const [page, setPage] = useState(1);
+const formatDate = (date: string) => {
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
 
-  const pageSize = 6;
-
-  const filteredOrders = useMemo(() => {
-    return orders.filter((order) => {
-      const query = search.toLowerCase();
-
-      const matchesSearch =
-        order.id.toLowerCase().includes(query) ||
-        order.customer.toLowerCase().includes(query) ||
-        order.email.toLowerCase().includes(query);
-
-      const matchesStatus =
-        activeTab === "All orders" || order.status === activeTab;
-
-      const matchesPayment =
-        paymentFilter === "All payments" ||
-        order.paymentStatus === paymentFilter;
-
-      const matchesDate =
-        dateFilter === "All dates" ||
-        (dateFilter === "Today" && order.date.startsWith("Today")) ||
-        (dateFilter === "Yesterday" && order.date === "Yesterday");
-
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesPayment &&
-        matchesDate
-      );
-    });
-  }, [search, activeTab, paymentFilter, dateFilter]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredOrders.length / pageSize)
-  );
-
-  const currentOrders = filteredOrders.slice(
-    (page - 1) * pageSize,
-    page * pageSize
-  );
-
-  const resetFilters = () => {
-    setSearch("");
-    setActiveTab("All orders");
-    setPaymentFilter("All payments");
-    setDateFilter("All dates");
-    setPage(1);
+const formatPaymentMethod = (method: string) => {
+  const methods: Record<string, string> = {
+    card: "Card",
+    upi: "UPI",
+    cod: "Cash on delivery",
   };
 
-  const selectTab = (tab: string) => {
-    setActiveTab(tab);
-    setPage(1);
+  return methods[method] ?? method;
+};
+
+const formatPaymentStatus = (status: PaymentStatus) => {
+  const styles: Record<PaymentStatus, string> = {
+    paid: "bg-green-50 text-green-700",
+    pending: "bg-amber-50 text-amber-700",
+    failed: "bg-red-50 text-red-700",
+    refunded: "bg-neutral-100 text-neutral-600",
   };
+
+  return (
+    <span
+      className={`inline-flex rounded-full px-2 py-1 text-[10px] font-medium ${styles[status]}`}
+    >
+      {status.charAt(0).toUpperCase() + status.slice(1)}
+    </span>
+  );
+};
+
+const getInitials = (name: string) => {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+};
+
+export function OrdersTable({
+  orders,
+  total,
+  totalPages,
+  page,
+  pageSize,
+  search,
+  status,
+  paymentStatus,
+  isLoading,
+  isError,
+  onSearchChange,
+  onStatusChange,
+  onPaymentStatusChange,
+  onPageChange,
+  onReset,
+}: OrdersTableProps) {
+  const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const end = Math.min(page * pageSize, total);
 
   return (
     <section className="overflow-hidden rounded-xl border border-[#E5E7E0] bg-white">
@@ -99,13 +127,14 @@ export function OrdersTable() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7E0] p-5">
         <div>
           <h2 className="text-base font-semibold">All orders</h2>
+
           <p className="mt-1 text-xs text-neutral-400">
             View and manage your customer orders.
           </p>
         </div>
 
         <span className="rounded-full bg-[#A3FF12]/20 px-3 py-1.5 text-[10px] font-semibold">
-          {filteredOrders.length} orders
+          {total} orders
         </span>
       </div>
 
@@ -113,17 +142,17 @@ export function OrdersTable() {
       <div className="flex gap-5 overflow-x-auto border-b border-[#E5E7E0] px-5 pt-3">
         {tabs.map((tab) => (
           <button
-            key={tab}
-            onClick={() => selectTab(tab)}
+            key={tab.value}
+            onClick={() => onStatusChange(tab.value)}
             className={`relative whitespace-nowrap pb-3 text-xs font-medium transition ${
-              activeTab === tab
+              status === tab.value
                 ? "text-[#171717]"
                 : "text-neutral-400 hover:text-neutral-700"
             }`}
           >
-            {tab}
+            {tab.label}
 
-            {activeTab === tab && (
+            {status === tab.value && (
               <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#A3FF12]" />
             )}
           </button>
@@ -140,21 +169,16 @@ export function OrdersTable() {
 
           <Input
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Search order ID or customer..."
             className="h-10 border-[#E5E7E0] pl-9 pr-9 text-xs shadow-none focus-visible:ring-[#A3FF12]"
           />
 
           {search && (
             <button
-              onClick={() => {
-                setSearch("");
-                setPage(1);
-              }}
+              onClick={() => onSearchChange("")}
               className="absolute right-3 top-1/2 -translate-y-1/2"
+              aria-label="Clear search"
             >
               <X size={14} className="text-neutral-400" />
             </button>
@@ -163,36 +187,24 @@ export function OrdersTable() {
 
         <div className="flex flex-wrap items-center gap-2">
           <select
-            value={paymentFilter}
-            onChange={(event) => {
-              setPaymentFilter(event.target.value);
-              setPage(1);
-            }}
+            value={paymentStatus}
+            onChange={(event) =>
+              onPaymentStatusChange(
+                event.target.value as PaymentStatus | "all"
+              )
+            }
             className="h-10 rounded-lg border border-[#E5E7E0] bg-white px-3 text-xs outline-none focus:border-[#A3FF12]"
           >
-            <option>All payments</option>
-            <option>Paid</option>
-            <option>Pending</option>
-            <option>Failed</option>
-            <option>Refunded</option>
-          </select>
-
-          <select
-            value={dateFilter}
-            onChange={(event) => {
-              setDateFilter(event.target.value);
-              setPage(1);
-            }}
-            className="h-10 rounded-lg border border-[#E5E7E0] bg-white px-3 text-xs outline-none focus:border-[#A3FF12]"
-          >
-            <option>All dates</option>
-            <option>Today</option>
-            <option>Yesterday</option>
+            <option value="all">All payments</option>
+            <option value="paid">Paid</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+            <option value="refunded">Refunded</option>
           </select>
 
           <Button
             variant="outline"
-            onClick={resetFilters}
+            onClick={onReset}
             className="h-10 gap-2 border-[#E5E7E0] text-xs"
           >
             <SlidersHorizontal size={14} />
@@ -227,77 +239,26 @@ export function OrdersTable() {
           </thead>
 
           <tbody>
-            {currentOrders.map((order) => (
-              <tr
-                key={order.id}
-                className="border-b border-[#E5E7E0] transition hover:bg-[#FAFAF8]"
-              >
-                <td className="px-5 py-4">
-                  <Link
-                    href={`/admin/orders/${order.id}`}
-                    className="text-xs font-semibold hover:underline"
-                  >
-                    #{order.id}
-                  </Link>
-                </td>
-
-                <td className="px-4 py-4">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F0F1EC] text-[10px] font-semibold">
-                      {order.initials}
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-semibold">
-                        {order.customer}
-                      </p>
-                      <p className="mt-0.5 text-[10px] text-neutral-400">
-                        {order.email}
-                      </p>
-                    </div>
-                  </div>
-                </td>
-
-                <td className="px-4 py-4 text-xs text-neutral-500">
-                  {order.date}
-                </td>
-
-                <td className="px-4 py-4 text-xs text-neutral-500">
-                  {order.items} items
-                </td>
-
-                <td className="px-4 py-4 text-xs font-semibold">
-                  ₹{order.total.toFixed(2)}
-                </td>
-
-                <td className="px-4 py-4">
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium">
-                      {order.paymentMethod}
-                    </p>
-                    <OrderStatusBadge status={order.paymentStatus} />
-                  </div>
-                </td>
-
-                <td className="px-4 py-4">
-                  <OrderStatusBadge
-                    status={order.status as OrderStatus}
-                  />
-                </td>
-
-                <td className="px-4 py-4 text-right">
-                  <Link
-                    href={`/admin/orders/${order.id}`}
-                    title="View order"
-                    className="inline-flex rounded-md p-2 text-neutral-400 hover:bg-neutral-100 hover:text-black"
-                  >
-                    <ArrowUpRight size={15} />
-                  </Link>
+            {isLoading ? (
+              <tr>
+                <td colSpan={8} className="px-5 py-16 text-center">
+                  <p className="text-xs text-neutral-400">
+                    Loading orders...
+                  </p>
                 </td>
               </tr>
-            ))}
-
-            {currentOrders.length === 0 && (
+            ) : isError ? (
+              <tr>
+                <td colSpan={8} className="px-5 py-16 text-center">
+                  <p className="text-sm font-semibold text-red-600">
+                    Failed to load orders
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-400">
+                    Please try refreshing the page.
+                  </p>
+                </td>
+              </tr>
+            ) : orders.length === 0 ? (
               <tr>
                 <td colSpan={8} className="px-5 py-16 text-center">
                   <ShoppingBag
@@ -314,6 +275,79 @@ export function OrdersTable() {
                   </p>
                 </td>
               </tr>
+            ) : (
+              orders.map((order) => (
+                <tr
+                  key={order.id}
+                  className="border-b border-[#E5E7E0] transition hover:bg-[#FAFAF8]"
+                >
+                  <td className="px-5 py-4">
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className="text-xs font-semibold hover:underline"
+                    >
+                      #{order.orderNumber}
+                    </Link>
+                  </td>
+
+                  <td className="px-4 py-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F0F1EC] text-[10px] font-semibold">
+                        {getInitials(order.deliveryName)}
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-semibold">
+                          {order.deliveryName}
+                        </p>
+
+                        <p className="mt-0.5 text-[10px] text-neutral-400">
+                          {order.deliveryPhone}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td className="px-4 py-4 text-xs text-neutral-500">
+                    {formatDate(order.createdAt)}
+                  </td>
+
+                  <td className="px-4 py-4 text-xs text-neutral-500">
+                    {order.items.length} items
+                  </td>
+
+                  <td className="px-4 py-4 text-xs font-semibold">
+                    ₹{order.total.toLocaleString("en-IN", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </td>
+
+                  <td className="px-4 py-4">
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-medium">
+                        {formatPaymentMethod(order.paymentMethod)}
+                      </p>
+
+                      {formatPaymentStatus(order.paymentStatus)}
+                    </div>
+                  </td>
+
+                  <td className="px-4 py-4">
+                    <OrderStatusBadge status={order.status} />
+                  </td>
+
+                  <td className="px-4 py-4 text-right">
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      title="View order"
+                      className="inline-flex rounded-md p-2 text-neutral-400 hover:bg-neutral-100 hover:text-black"
+                    >
+                      <ArrowUpRight size={15} />
+                    </Link>
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>
@@ -324,20 +358,17 @@ export function OrdersTable() {
         <p className="text-xs text-neutral-400">
           Showing{" "}
           <span className="font-semibold text-neutral-700">
-            {filteredOrders.length === 0
-              ? 0
-              : (page - 1) * pageSize + 1}
-            –{Math.min(page * pageSize, filteredOrders.length)}
+            {start}–{end}
           </span>{" "}
-          of {filteredOrders.length} orders
+          of {total} orders
         </p>
 
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="icon"
-            disabled={page === 1}
-            onClick={() => setPage((value) => Math.max(1, value - 1))}
+            disabled={page === 1 || isLoading}
+            onClick={() => onPageChange(Math.max(1, page - 1))}
             className="h-8 w-8 border-[#E5E7E0]"
           >
             <ChevronLeft size={15} />
@@ -350,9 +381,9 @@ export function OrdersTable() {
           <Button
             variant="outline"
             size="icon"
-            disabled={page === totalPages}
+            disabled={page >= totalPages || isLoading}
             onClick={() =>
-              setPage((value) => Math.min(totalPages, value + 1))
+              onPageChange(Math.min(totalPages, page + 1))
             }
             className="h-8 w-8 border-[#E5E7E0]"
           >

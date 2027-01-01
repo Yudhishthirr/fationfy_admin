@@ -67,9 +67,7 @@ export function CustomersTable({ customers }: Props) {
                     </div>
 
                     <div className="min-w-0">
-                      <p className="font-medium">
-                        {customer.name}
-                      </p>
+                      <p className="font-medium">{customer.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {customer.email}
                       </p>
@@ -107,23 +105,27 @@ export function CustomersTable({ customers }: Props) {
 
                 <TableCell className="text-right">
                   <DropdownMenu>
-                    <DropdownMenuTrigger >
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Customer actions"
-                      >
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label="Customer actions"
+                        />
+                      }
+                    >
+                      <MoreHorizontal className="h-4 w-4" />
                     </DropdownMenuTrigger>
 
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem>
                         View Customer
                       </DropdownMenuItem>
+
                       <DropdownMenuItem>
                         Edit Customer
                       </DropdownMenuItem>
+
                       <DropdownMenuItem className="text-red-600">
                         Block Customer
                       </DropdownMenuItem>

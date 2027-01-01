@@ -1,50 +1,42 @@
 
 "use client";
+
 import {
   Package,
   CheckCircle2,
   AlertTriangle,
-  XCircle,
+  Tag,
 } from "lucide-react";
 
-import { products } from "../data/products.data";
+import { useProductStats } from "../hooks/use-products";
 
 export function ProductsStats() {
-  const total = products.length;
-  const active = products.filter(
-    (product) => product.status === "Active"
-  ).length;
-  const lowStock = products.filter(
-    (product) => product.stock > 0 && product.stock <= 10
-  ).length;
-  const outOfStock = products.filter(
-    (product) => product.stock === 0
-  ).length;
+  const { data, isLoading, isError } = useProductStats();
 
   const stats = [
     {
       title: "Total products",
-      value: total,
+      value: data?.total ?? 0,
       subtitle: "Across all categories",
       icon: Package,
     },
     {
       title: "Active products",
-      value: active,
+      value: data?.active ?? 0,
       subtitle: "Currently published",
       icon: CheckCircle2,
     },
     {
-      title: "Low stock",
-      value: lowStock,
-      subtitle: "Needs restocking",
+      title: "Inactive products",
+      value: data?.inactive ?? 0,
+      subtitle: "Currently unpublished",
       icon: AlertTriangle,
     },
     {
-      title: "Out of stock",
-      value: outOfStock,
-      subtitle: "Currently unavailable",
-      icon: XCircle,
+      title: "Discounted products",
+      value: data?.discounted ?? 0,
+      subtitle: "With compare-at pricing",
+      icon: Tag,
     },
   ];
 
@@ -62,11 +54,12 @@ export function ProductsStats() {
               <p className="text-xs text-neutral-500">
                 {stat.title}
               </p>
+
               <Icon size={17} className="text-neutral-400" />
             </div>
 
             <h3 className="mt-3 text-2xl font-bold tracking-tight">
-              {stat.value}
+              {isLoading ? "—" : isError ? "!" : stat.value}
             </h3>
 
             <p className="mt-2 text-[10px] text-neutral-400">
