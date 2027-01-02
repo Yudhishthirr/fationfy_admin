@@ -1,20 +1,29 @@
-# FANTIONFY — Admin Panel
+# FANTIONFY — E-Commerce Ecosystem
 
-A modern, responsive e-commerce administration dashboard built with **Next.js**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, and **Supabase**.
+**FANTIONFY** is an e-commerce ecosystem consisting of a customer-facing mobile application and a dedicated administration dashboard.
 
-FANTIONFY Admin Panel provides a centralized interface for managing an e-commerce platform, including products, orders, customers, and marketing banners.
+The platform is designed to provide a seamless shopping experience for customers while giving administrators complete control over store operations.
 
-## Dashboard Preview
+## Project Overview
+
+FANTIONFY consists of two interconnected applications:
+
+| Application | Description | Technology |
+|---|---|---|
+| FANTIONFY Admin Panel | E-commerce management dashboard | Next.js |
+| FANTIONFY Mobile App | Customer-facing shopping application | React Native Expo |
+
+## Admin Dashboard Preview
 
 ![FANTIONFY Admin Dashboard](public/admin_ui.png)
 
-## Overview
+## Applications
 
-FANTIONFY is an e-commerce administration platform designed to simplify store management through a clean, intuitive, and responsive user interface.
+### 1. FANTIONFY Admin Panel
 
-The dashboard provides administrators with the tools to manage essential store operations, monitor business activity, and maintain product and customer information.
+A modern, responsive administration dashboard for managing the e-commerce platform.
 
-## Features
+**Features:**
 
 - **Dashboard** — Overview of store activity and key business statistics.
 - **Product Management** — Create, view, update, and manage products.
@@ -22,10 +31,32 @@ The dashboard provides administrators with the tools to manage essential store o
 - **Customer Management** — View customer information and manage customer accounts.
 - **Customer Blocking** — Block and unblock customer accounts.
 - **Banner Management** — Create, edit, and manage promotional banners.
-- **Responsive Interface** — Clean dashboard experience across different screen sizes.
 - **Authentication & Authorization** — Admin access management using Supabase.
+- **Responsive Interface** — Clean dashboard experience across different screen sizes.
 
-## Tech Stack
+**Tech Stack:**
+
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Supabase
+- PostgreSQL
+- Lucide React
+
+### 2. FANTIONFY Mobile App
+
+The customer-facing mobile application built with React Native and Expo.
+
+The mobile application serves as the shopping interface of the FANTIONFY ecosystem.
+
+**Repository:**
+
+[View FANTIONFY Mobile App on GitHub](https://github.com/Yudhishthirr/fationfy)
+
+**Technology:** React Native, Expo, TypeScript, NativeWind and Supabase.
+
+## Tech Stack — Admin Panel
 
 | Technology | Purpose |
 |---|---|
@@ -58,11 +89,8 @@ fantionfy-admin/
 │   │   └── ui/
 │   │
 │   ├── features/
-│   │
 │   ├── hooks/
-│   │
 │   ├── lib/
-│   │
 │   └── services/
 │
 ├── .env.local
@@ -70,7 +98,7 @@ fantionfy-admin/
 └── README.md
 ```
 
-*Note: This is a simplified overview of the project structure.*
+*Note: Simplified project structure. Some directories may contain additional files and nested folders.*
 
 ## Getting Started
 
@@ -128,20 +156,21 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run start` | Start production server |
 | `npm run lint` | Run ESLint |
 
-## Backend
+## Backend Infrastructure
 
 FANTIONFY uses **Supabase** as its backend infrastructure.
 
 Supabase provides:
 
 - PostgreSQL database for storing application data.
-- Authentication for managing admin access.
+- Authentication for managing user and admin access.
 - Row Level Security (RLS) for database access control.
 - Database policies for managing permissions.
+- Shared backend infrastructure for the mobile and admin applications.
 
 ## Deployment
 
-The application can be deployed using [Vercel](https://vercel.com/).
+The admin dashboard can be deployed using [Vercel](https://vercel.com/).
 
 1. Push the project to GitHub.
 2. Import the repository into Vercel.
@@ -150,12 +179,25 @@ The application can be deployed using [Vercel](https://vercel.com/).
 
 For more information, refer to the [Next.js Deployment Documentation](https://nextjs.org/docs/app/building-your-application/deploying).
 
+## Related Repository
+
+**FANTIONFY Mobile Application**
+
+[GitHub — Yudhishthirr/fationfy](https://github.com/Yudhishthirr/fationfy)
+
 ## License
 
 This project is currently maintained as a private project.
 
 ---
 
-**FANTIONFY Admin Panel**
+**FANTIONFY**
 
-*Built with Next.js, TypeScript, and Supabase.*
+*One ecosystem. Two applications. Complete e-commerce management.*
+
+### Developed By
+
+**[Yudhishthir](https://github.com/Yudhishthirr)**
+
+*Full-Stack Developer*
+
