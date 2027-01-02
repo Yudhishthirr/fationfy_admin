@@ -26,7 +26,20 @@ import {
     useToggleBannerStatus,
 } from "../hooks/use-banners";
 
-import type { Banner } from "../types/banner.types";
+import { useCreateBanner } from "../hooks/use-banners";
+import { BannerForm } from "./banner-form";
+
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+} from "@/components/ui/dialog";
+
+
+
+import type { Banner, CreateBannerInput } from "../types/banner.types";
 
 import {
     bannerColumns,
@@ -52,21 +65,18 @@ export function BannerTable() {
         useState<Banner | null>(null);
 
     const [deleteOpen, setDeleteOpen] = useState(false);
-useEffect(() => {
-    async function checkUser() {
-        const supabase = getSupabaseClient();
+    const [createOpen, setCreateOpen] = useState(false);
 
-        const { data, error } = await supabase.auth.getUser();
+const createMutation = useCreateBanner();
 
-        console.log("Current Auth ID:", data.user?.id);
-        console.log("Admin ID:", "5991f523-1b4f-4080-8689-6e90763d6ec5");
-        console.log("Is Admin:", data.user?.id === "5991f523-1b4f-4080-8689-6e90763d6ec5");
-        console.log("Error:", error);
-    }
+const handleCreateBanner = (payload: CreateBannerInput) => {
+  createMutation.mutate(payload, {
+    onSuccess: () => {
+      setCreateOpen(false);
+    },
+  });
+};
 
-    checkUser();
-}, []);
-    
     const filteredBanners = useMemo(() => {
         return banners.filter((banner) => {
             const matchesSearch =
@@ -137,15 +147,13 @@ useEffect(() => {
                     </p>
                 </div>
 
-                <Button
-                    onClick={() =>
-                        router.push("/admin/marketing/banners/create")
-                    }
-                    className="bg-[#A3FF12] text-black hover:bg-[#91e600]"
-                >
-                    <Plus className="mr-2 h-4 w-4" />
-                    Create banner
-                </Button>
+              <Button
+  onClick={() => setCreateOpen(true)}
+  className="bg-[#A3FF12] text-black hover:bg-[#91e600]"
+>
+  <Plus className="mr-2 h-4 w-4" />
+  Create banner
+</Button>
             </div>
 
             {/* Filters */}
@@ -312,6 +320,22 @@ useEffect(() => {
             <div className="text-sm text-muted-foreground">
                 Showing {filteredBanners.length} of {banners.length} banners
             </div>
+
+<Dialog open={createOpen} onOpenChange={setCreateOpen}>
+  <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+    <DialogHeader>
+      <DialogTitle>Create banner</DialogTitle>
+      <DialogDescription>
+        Create a promotional banner for your storefront.
+      </DialogDescription>
+    </DialogHeader>
+
+    <BannerForm
+      onSubmit={handleCreateBanner}
+      isSubmitting={createMutation.isPending}
+    />
+  </DialogContent>
+</Dialog>
 
             {/* Delete confirmation */}
             <DeleteBannerDialog
