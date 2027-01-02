@@ -25,14 +25,7 @@ const navigation = [
       { name: "Banners", href: "/admin/banner", icon: ChartNoAxesCombined },
     ],
   },
-  {
-    label: "COMMERCE",
-    items: [
-      { name: "Discounts", href: "/admin/marketing/coupons", icon: Percent },
-      // { name: "Content", href: "/admin/marketing/banners", icon: PanelsTopLeft },
-      // { name: "Settings", href: "/admin/settings", icon: Settings },
-    ],
-  },
+  
 ];
 
 export function AdminSidebar() {
@@ -97,18 +90,7 @@ export function AdminSidebar() {
         ))}
       </nav>
 
-      <div className="border-t border-[#E5E7E0] p-3">
-        <div className="flex items-center gap-3 rounded-lg bg-[#F4F5F0] p-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#A3FF12] text-xs font-bold">
-            AM
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold">Alex Morgan</p>
-            <p className="text-[10px] text-neutral-500">Store administrator</p>
-          </div>
-          <ChevronRight size={14} className="text-neutral-400" />
-        </div>
-      </div>
+      
     </aside>
   );
 }
